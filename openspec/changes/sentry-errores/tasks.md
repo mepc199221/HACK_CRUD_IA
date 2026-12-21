@@ -1,6 +1,6 @@
 ## 1. Integración
-- [ ] 1.1 Módulo Sentry con filtro de correos y tests
-- [ ] 1.2 Reportar 500 en handlers con flush
+- [x] 1.1 Módulo Sentry con filtro de correos y tests
+- [x] 1.2 Reportar 500 en handlers con flush
 - [ ] 1.3 SDK en la web
 
 ## 2. Verificación

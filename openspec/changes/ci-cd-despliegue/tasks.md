@@ -1,6 +1,6 @@
 ## 1. Workflow
-- [ ] 1.1 Crear ci.yml con job test y job deploy (needs: test, solo main/push)
-- [ ] 1.2 vercel.json con git.deploymentEnabled false
+- [x] 1.1 Crear ci.yml con job test y job deploy (needs: test, solo main/push)
+- [x] 1.2 vercel.json con git.deploymentEnabled false
 
 ## 2. Configuración
 - [ ] 2.1 (MANUAL) Añadir secrets VERCEL_TOKEN, VERCEL_ORG_ID, VERCEL_PROJECT_ID

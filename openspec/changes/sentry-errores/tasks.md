@@ -6,4 +6,4 @@
 ## 2. Verificación
 - [ ] 2.1 (MANUAL) Crear proyecto Sentry y configurar SENTRY_DSN
 - [ ] 2.2 Provocar error controlado en una ruta de prueba
-- [ ] 2.3 Corregir en hotfix/* y etiquetar v1.0.1
+- [x] 2.3 Corregir en hotfix/* y etiquetar v1.0.1

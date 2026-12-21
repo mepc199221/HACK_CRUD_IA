@@ -1,0 +1,40 @@
+schema: spec-driven
+
+context: |
+  Proyecto: CRUD de usuarios (Oplesk Hack CRUD con IA). Requerimiento en Requerimiento/Oplesk_Hack_CRUD_con_IA.pdf.
+  Stack: Vercel Functions (/api, TypeScript), Supabase Postgres, Vitest, ESLint, GitHub Actions, Sentry, Langfuse.
+  Reglas: soft delete (eliminado_en), nunca DELETE fisico; secretos solo en variables de entorno; datos ficticios;
+  GitFlow (feature/* -> develop, release/*, hotfix/*); no desplegar si fallan los tests. Specs y docs en espanol.
+rules:
+  tasks:
+    - Marcar con (MANUAL) las tareas que requieren consolas web o dispositivos del usuario.
+# Project context (optional)
+# This is shown to AI when creating artifacts.
+# Add your tech stack, conventions, style guides, domain knowledge, etc.
+# Example:
+#   context: |
+#     Tech stack: TypeScript, React, Node.js
+#     We use conventional commits
+#     Domain: e-commerce platform
+
+# Per-artifact rules (optional)
+# Add custom rules for specific artifacts.
+# Example:
+#   rules:
+#     proposal:
+#       - Keep proposals under 500 words
+#       - Always include a "Non-goals" section
+#     tasks:
+#       - Break tasks into chunks of max 2 hours
+
+# Per-operation guidance (optional)
+# Add advisory guidance for how apply and archive work should be conducted.
+# This is separate from artifact rules above.
+# Example:
+#   operations:
+#     apply:
+#       guidance:
+#         - Keep test summaries concise
+#     archive:
+#       guidance:
+#         - Summarize the archive outcome before finishing

@@ -134,6 +134,7 @@ Variables de entorno (nunca en el repositorio): `SUPABASE_URL`, `SUPABASE_SECRET
 | `v1.1.4` | Reporte de entrega y contexto del agente |
 | `v1.1.5` | Evidencias de Langfuse y guardrail, skill `gitflow-subir` |
 | `v1.1.6` | Preset `oplesk-crud`, Engram y Herdr, y README completo |
+| `v1.1.7` | Capturas de `engram tui` y de una sesión nueva que recupera la memoria |
 
 ## Gobierno de la IA
 
@@ -383,8 +384,8 @@ Con una tarifa de ejemplo de 20 USD/h, el escenario con IA cuesta ≈ 134 USD (2
 | CI en verde (lint, tests de código y de endpoints) | 15 | Hecho |
 | GitFlow, pull requests y tags | 10 | Hecho |
 | Deploy bloqueado con un test en rojo | 5 | Hecho |
-| AGENTS.md, PLAYBOOK.md, skills y memoria de Engram | 10 | Hecho; falta la captura de `engram tui` |
-| Observabilidad en Langfuse | 10 | Hecho; falta la latencia de la petición más lenta |
+| AGENTS.md, PLAYBOOK.md, skills y memoria de Engram | 10 | Hecho (con capturas de `engram tui` y de una sesión nueva) |
+| Observabilidad en Langfuse | 10 | Hecho (latencia: mediana 1.7 s, máxima 22.2 s) |
 | Sentry con hotfix | 10 | Hecho |
 | Herdr en escritorio y móvil | 5 | Escritorio hecho; faltan las capturas del móvil |
 

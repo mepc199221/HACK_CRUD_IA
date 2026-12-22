@@ -100,7 +100,7 @@ npm run test:api
 vercel dev
 ```
 
-Variables de entorno (nunca en el repositorio): `SUPABASE_URL`, `SUPABASE_SECRET_KEY`, `SENTRY_DSN` y `ADMIN_TOKEN` (protege archivados y restaurar; sin ella esas rutas responden 401). La clave de Supabase es la `sb_secret_...` y solo se usa en el servidor.
+Variables de entorno (nunca en el repositorio): `SUPABASE_URL`, `SUPABASE_SECRET_KEY`, `SENTRY_DSN` y `ADMIN_TOKEN` (protege archivados y restaurar; sin ella esas rutas responden 401). Cómo generarlo y activarlo, paso a paso y con capturas: [`docs/ADMIN_TOKEN.md`](docs/ADMIN_TOKEN.md). La clave de Supabase es la `sb_secret_...` y solo se usa en el servidor.
 
 ## Base de datos y seguridad
 

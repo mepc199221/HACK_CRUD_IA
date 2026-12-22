@@ -1,9 +1,12 @@
 import { UserInput, UserPatch, ValidationError } from './types.js';
 
+// Caracteres de control (incluido NUL): Postgres no los acepta en texto y producian un 500.
+const hasControlChars = (value: string) => [...value].some((ch) => ch.charCodeAt(0) < 32 || ch.charCodeAt(0) === 127);
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 function text(value: unknown, field: string): string {
   if (typeof value !== 'string' || value.trim() === '') throw new ValidationError(`${field} es obligatorio`);
+  if (hasControlChars(value)) throw new ValidationError(`${field} contiene caracteres no permitidos`);
   return value.trim();
 }
 

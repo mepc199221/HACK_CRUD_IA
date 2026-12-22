@@ -23,6 +23,17 @@ describe('parseCreate', () => {
   });
 });
 
+describe('caracteres de control (hotfix v1.1.3)', () => {
+  it('rechaza NUL y otros caracteres de control en cualquier campo de texto', () => {
+    const base = { correo: mail('a'), nombre: 'a', pais: 'b' };
+    for (const field of ['correo', 'nombre', 'pais'] as const) {
+      expect(() => parseCreate({ ...base, [field]: `x${String.fromCharCode(0)}y` })).toThrow(ValidationError);
+      expect(() => parseCreate({ ...base, [field]: `x${String.fromCharCode(7)}y` })).toThrow(ValidationError);
+    }
+    expect(() => parsePatch({ nombre: `x${String.fromCharCode(0)}` })).toThrow(ValidationError);
+  });
+});
+
 describe('parsePatch', () => {
   it('acepta cambios parciales', () => {
     expect(parsePatch({ estatus: false })).toEqual({ estatus: false });

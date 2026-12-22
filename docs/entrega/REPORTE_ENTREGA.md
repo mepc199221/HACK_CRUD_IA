@@ -186,20 +186,17 @@ Preguntas que el reto pide responder **con datos de Langfuse**:
 |---|---|---|
 | [ ] 1 | Reto extra: proteger la API y añadir una vista para restaurar usuarios ocultos | Opcional, sin hacer |
 | [ ] 2 | Sentry en el navegador (hoy solo está en la API) | Sin hacer |
-| [ ] 3 | Datos ficticios: eliminar los 2 usuarios visibles que parecen reales | Sin hacer |
+| [x] 3 | Datos ficticios: los 2 usuarios visibles | Decisión del autor: se dejan tal cual, son datos de prueba correctos |
 | [ ] 4 | Completar el campo **Grupo** en el README | Sin hacer |
 
 ## 11. Qué falta para cerrar
 
-Las capturas de Engram ya están. Quedan las del móvil y tres tareas que dependen de una decisión tuya:
+Las capturas de Engram ya están. Quedan las del móvil y el campo Grupo:
 
 | # | Qué falta | Dónde | Quién |
 |---|---|---|---|
 | 1 | Herdr Mobile conectado por SSH (10.5, fila 2) | Móvil | Tú. El servidor SSH ya escucha; mientras ProtonVPN siga activo o el router aísle a los clientes, el registro de `sshd` no recibe nada del teléfono |
 | 2 | Responder al agente desde el móvil (10.5, fila 3) y la captura en escritorio | Móvil y Herdr | Tú |
 | 3 | Campo **Grupo** del README | README | Tú, es un dato tuyo |
-| 4 | Datos ficticios: los 2 usuarios visibles tienen correos de Gmail que parecen reales (10.6, fila 3) | La app | Tú decides: un soft delete los oculta, pero la fila queda en la base |
-| 5 | Rotar la management key de OpenRouter y la secret key de Langfuse, que se compartieron en el chat | OpenRouter y Langfuse | Tú |
-| 6 | Revisar la regla antigua `deepseek-v4.1-flash1017-level-1` en Guardrails | OpenRouter | Tú |
 
 Los costos, el rendimiento y los diagramas del proyecto están en el [README](../../README.md).

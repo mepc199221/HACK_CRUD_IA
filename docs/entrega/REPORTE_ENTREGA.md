@@ -20,7 +20,7 @@
 | CI en verde (lint, tests de código y de endpoints) | 15 | Hecho |
 | GitFlow, pull requests y tags | 10 | Hecho |
 | Deploy bloqueado con un test en rojo | 5 | Hecho (ver la nota de la sección 6) |
-| AGENTS.md, PLAYBOOK.md, skills y memoria de Engram | 10 | Hecho (`.engram/` con 6 memorias); falta la captura de `engram tui`, ver 10.4 |
+| AGENTS.md, PLAYBOOK.md, skills y memoria de Engram | 10 | Hecho: `.engram/`, 6 memorias y capturas (10.4) |
 | Observabilidad en Langfuse | 10 | Hecho: trazas, capturas y las 4 respuestas (10.3) |
 | Sentry: error capturado sin datos personales y hotfix | 10 | Hecho (ver la sección 7) |
 | Herdr en escritorio y móvil | 5 | Escritorio hecho; faltan las capturas del móvil, ver 10.5 |
@@ -169,14 +169,14 @@ Preguntas que el reto pide responder **con datos de Langfuse**:
 | [x] 1 | Engram instalado y conectado con OpenCode (`engram setup opencode`) | Engram 3.8.0 (binario de Windows verificado con checksum) en `~/.local/bin`; `engram setup opencode` ejecutado; el agente llama a `engram_mem_context` por sí solo. |
 | [x] 2 | Al menos **3 decisiones** guardadas con `mem_save` (propuestas en `CONTEXTO_OPENCODE.md`, sección 3, p. ej. cómo se resolvió el soft delete) | 5 decisiones: soft delete, lógica separada, deploy tras tests, GitFlow con sync y guardrail OpenRouter. |
 | [x] 3 | Al abrir: `mem_context`; al cerrar: `mem_session_summary` (objetivo, hallazgos, lo hecho, siguientes pasos) | `mem_context` al abrir; resumen de sesión (#6) con objetivo, hallazgos, hecho y siguientes pasos. |
-| [ ] 4 | **Captura de una sesión nueva** recuperando lo anterior | Una sesión nueva de OpenCode recuperó las decisiones con `engram_mem_context` (proyecto `oplesk-crud`). **Captura pendiente** de la terminal. |
-| [ ] 5 | Captura de `engram tui` y memoria exportada con `engram sync` a `.engram/` en el repositorio (revisar antes que no tenga claves ni correos) | `engram sync` ejecutado: `.engram/` con 6 memorias, revisado sin claves ni correos. **Captura de `engram tui` pendiente.** |
+| [x] 4 | **Captura de una sesión nueva** recuperando lo anterior | Sesión nueva (`/new`) del agente en Herdr: llama a `engram_mem_context` y `engram_mem_search` y resume las decisiones guardadas. Captura: [engram-sesion-nueva.png](capturas/engram-sesion-nueva.png) |
+| [x] 5 | Captura de `engram tui` y memoria exportada con `engram sync` a `.engram/` en el repositorio (revisar antes que no tenga claves ni correos) | `engram tui`: 3 sesiones, 6 observaciones, 2 prompts, proyecto `oplesk-crud` ([engram-tui.png](capturas/engram-tui.png) y [observaciones](capturas/engram-tui-observaciones.png)). `engram sync` ejecutado: `.engram/` con 6 memorias, revisado sin claves ni correos. |
 
 ### 10.5 Herdr en escritorio y móvil (sección 4.2, 5 pts)
 
 | # | Qué falta | Captura |
 |---|---|---|
-| [x] 1 | Herdr de escritorio instalado (incluye herdr-core) con el agente abierto en él | Espacio `oplesk-crud` con OpenCode y el modelo `oplesk-crud`. Captura: [herdr-escritorio-espacios.png](capturas/herdr-escritorio-espacios.png) |
+| [x] 1 | Herdr de escritorio instalado (incluye herdr-core) con el agente abierto en él | Espacio `oplesk-crud` con OpenCode y el modelo `oplesk-crud`. Capturas: [espacios](capturas/herdr-escritorio-espacios.png) y [agente respondiendo](capturas/engram-sesion-nueva.png) |
 | [ ] 2 | Herdr Mobile conectado por SSH (servidor SSH con llave; Tailscale fuera de la red, sin exponer el puerto 22) | OpenSSH Server instalándose en Windows; llave pública de `herdr-mobile` lista para autorizar; el puerto 22 se abre solo a la subred local. **Captura del móvil pendiente.** |
 | [ ] 3 | Responder al agente **al menos una vez desde el móvil** | _(captura en móvil pendiente)_ |
 
@@ -191,17 +191,15 @@ Preguntas que el reto pide responder **con datos de Langfuse**:
 
 ## 11. Qué falta para cerrar
 
-Solo quedan capturas que dependen de una pantalla tuya, más tres tareas opcionales:
+Las capturas de Engram ya están. Quedan las del móvil y tres tareas que dependen de una decisión tuya:
 
 | # | Qué falta | Dónde | Quién |
 |---|---|---|---|
-| 1 | Captura de `engram tui` (10.4, fila 5) | Terminal | Tú |
-| 2 | Captura de una sesión nueva recuperando la memoria (10.4, fila 4) | OpenCode | Tú |
-| 3 | Herdr Mobile conectado por SSH (10.5, fila 2) | Móvil | Tú, cuando el SSH esté activo |
-| 4 | Responder al agente desde el móvil (10.5, fila 3) y su captura en escritorio | Móvil y Herdr | Tú |
-| 5 | Campo **Grupo** del README (10.6, fila 4) | README | Tú |
-| 6 | Datos ficticios: eliminar los 2 usuarios visibles que parecen reales (10.6, fila 3) | La app | Tú |
-| 7 | Rotar la management key de OpenRouter y la secret key de Langfuse, que se compartieron en el chat | OpenRouter y Langfuse | Tú |
-| 8 | Revisar la regla antigua `deepseek-v4.1-flash1017-level-1` en Guardrails | OpenRouter | Tú |
+| 1 | Herdr Mobile conectado por SSH (10.5, fila 2) | Móvil | Tú. El servidor SSH ya escucha; mientras ProtonVPN siga activo o el router aísle a los clientes, el registro de `sshd` no recibe nada del teléfono |
+| 2 | Responder al agente desde el móvil (10.5, fila 3) y la captura en escritorio | Móvil y Herdr | Tú |
+| 3 | Campo **Grupo** del README | README | Tú, es un dato tuyo |
+| 4 | Datos ficticios: los 2 usuarios visibles tienen correos de Gmail que parecen reales (10.6, fila 3) | La app | Tú decides: un soft delete los oculta, pero la fila queda en la base |
+| 5 | Rotar la management key de OpenRouter y la secret key de Langfuse, que se compartieron en el chat | OpenRouter y Langfuse | Tú |
+| 6 | Revisar la regla antigua `deepseek-v4.1-flash1017-level-1` en Guardrails | OpenRouter | Tú |
 
 Los costos, el rendimiento y los diagramas del proyecto están en el [README](../../README.md).

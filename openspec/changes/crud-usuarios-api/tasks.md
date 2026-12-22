@@ -4,7 +4,7 @@
 
 ## 2. Datos
 - [x] 2.1 Migración `crear_usuarios` con RLS, índice único parcial y grants sin delete
-- [ ] 2.2 (MANUAL) supabase link y db push al proyecto real
+- [x] 2.2 supabase link y db push al proyecto CrudIA (bnsragyggcrnqkhjuwth)
 
 ## 3. API
 - [x] 3.1 Tests unitarios de validación y servicio (soft delete incluido)

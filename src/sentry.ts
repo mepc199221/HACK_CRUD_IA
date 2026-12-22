@@ -21,9 +21,12 @@ export function initSentry(): boolean {
   const dsn = process.env.SENTRY_DSN;
   if (!dsn) return false; // sin DSN (tests, local) el SDK queda inactivo
   if (!started) {
+    const environment = process.env.VERCEL_ENV ?? process.env.NODE_ENV ?? 'development';
     Sentry.init({
       dsn,
-      environment: process.env.VERCEL_ENV ?? process.env.NODE_ENV ?? 'development',
+      environment,
+      // Local: todas las trazas para poder verificar. Produccion: 10%.
+      tracesSampleRate: environment === 'production' ? 0.1 : 1.0,
       release: process.env.SENTRY_RELEASE ?? process.env.npm_package_version,
       // v11 ya no expone sendDefaultPii: no se envia PII por defecto. beforeSend refuerza el filtrado.
       beforeSend,

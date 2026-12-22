@@ -1,0 +1,190 @@
+# Reporte de entrega · Oplesk Hack CRUD con IA
+
+**Alumno:** Miguel Pérez · **Fecha:** 21 de diciembre de 2026
+
+| Entrega | Enlace |
+|---|---|
+| Repositorio | https://github.com/mepc199221/HACK_CRUD_IA |
+| App en producción | https://oplesk-crud-teal.vercel.app |
+| Ejecución en verde | https://github.com/mepc199221/HACK_CRUD_IA/actions/runs/50940325424 |
+| Ejecución en rojo (deploy bloqueado) | https://github.com/mepc199221/HACK_CRUD_IA/actions/runs/50941203538 |
+| Versión actual | `v1.1.3` |
+
+## Estado frente a la rúbrica
+
+| Entregable | Pts | Estado |
+|---|---|---|
+| Guardrail y preset en OpenRouter | 15 | **Pendiente**, ver 10.1 y 10.2 |
+| CRUD en Vercel con soft delete | 15 | Hecho |
+| Proyecto por CLI con migraciones | 5 | Hecho |
+| CI en verde (lint, tests de código y de endpoints) | 15 | Hecho |
+| GitFlow, pull requests y tags | 10 | Hecho |
+| Deploy bloqueado con un test en rojo | 5 | Hecho (ver la nota de la sección 6) |
+| AGENTS.md, PLAYBOOK.md, skills y memoria de Engram | 10 | Parcial: faltan Engram y `.engram/`, ver 10.4 |
+| Observabilidad en Langfuse | 10 | **Pendiente**, ver 10.3 |
+| Sentry: error capturado sin datos personales y hotfix | 10 | Hecho (ver la sección 7) |
+| Herdr en escritorio y móvil | 5 | **Pendiente**, ver 10.5 |
+
+## 1. La app funcionando
+
+Escritorio (1280 px). Los usuarios que no son de la práctica se enmascararon en la captura.
+
+![App en escritorio](img/app-escritorio.png)
+
+Móvil (390 px), diseñado primero para pantallas pequeñas: cada usuario es una ficha apilada y no hay scroll horizontal.
+
+![App en móvil](img/app-movil.png)
+
+Se probó en producción, desde la interfaz: crear (con loader en el botón y aviso), correo repetido (409 visible), editar a "No activo" (sigue en la lista), eliminar con diálogo de confirmación y ver el cambio en los contadores.
+
+## 2. Soft delete demostrado
+
+- **En la vista:** al eliminar, la ficha desaparece de la lista y de `GET /api/users`; `GET /api/users/:id` responde 404.
+- **En la base (Supabase, proyecto CrudIA):** la fila sigue guardada con `eliminado_en` relleno.
+
+```sql
+select nombre, estatus, eliminado_en is not null as oculto
+from usuarios where nombre = 'Prueba Interfaz';
+-- estatus: false · oculto: true
+```
+
+Resultado actual de la tabla: 2 usuarios visibles y 2 ocultos (los ocultos son pruebas de esta práctica).
+
+Reglas de datos (`supabase/migrations/20260101000000_crear_usuarios.sql`):
+- RLS activo; el rol de la API tiene `select`, `insert` y `update`, **sin `delete`** (verificado con `has_table_privilege`).
+- Índice único parcial sobre `lower(correo)` donde `eliminado_en is null`: el correo de un usuario oculto se puede reutilizar.
+
+## 3. API y pruebas en producción
+
+| Prueba | Resultado |
+|---|---|
+| `POST /api/users` válido | 201 |
+| Correo repetido | 409 |
+| Datos inválidos | 400 |
+| `GET /api/users/:id` | 200 |
+| `PATCH` de estatus | 200, el usuario sigue en la lista |
+| Id que no es UUID | 404 |
+| `DELETE` | 204, luego 404 |
+
+Pruebas automáticas: 21 de código y 10 de endpoints, sin tocar la base real. ESLint además prohíbe `.delete()`.
+
+## 4. Proyecto conectado por CLI
+
+- Supabase CLI: `supabase link` al proyecto y `supabase db push`; la migración vive en `supabase/migrations/`.
+- Vercel CLI: `vercel link` al proyecto `oplesk-crud`; variables cargadas con `vercel env add` (marcadas como sensibles).
+- GitHub CLI: ramas, PRs, secrets y protección de ramas.
+
+## 5. CI en verde
+
+El job `test` ejecuta lint, tipos, tests de código y tests de endpoints. El job `deploy` depende de él (`needs: test`) y solo corre en un push a `main`.
+
+![CI en verde con deploy](img/ci-verde-deploy.png)
+
+## 6. Deploy bloqueado con un test en rojo
+
+En la rama de demostración `feature/demo-deploy-bloqueado` se rompió un test a propósito. `test` falla y `deploy` queda **omitido**.
+
+![CI en rojo, deploy omitido](img/ci-rojo-deploy-bloqueado.png)
+
+> **Nota honesta:** para no arriesgar producción, la demostración usa una rama aparte en la que el job `deploy` también está habilitado. Esa rama no se fusiona. No se rompió `main`. Además, `vercel.json` tiene `git.deploymentEnabled: false`, así que Vercel no publica por su cuenta.
+
+## 7. Sentry
+
+- Proyecto `oplesk-crud` (Node.js) en la organización `archcode`; el DSN solo está en variables de entorno de Vercel.
+- Reporta solo los errores 500, con `await Sentry.flush(2000)`. Los 400, 404 y 409 no se reportan y los tests no envían eventos.
+- Sin datos personales: `beforeSend` enmascara correos y borra cuerpos de petición, cookies y usuario. En el proyecto está activado "no guardar IP". Cada evento lleva `environment` y `release` (la versión del paquete).
+- **Error real en producción:** `OPLESK-CRUD-2`, "unsupported Unicode escape sequence". Un carácter nulo en el nombre llegaba a Postgres y devolvía 500. La traza es legible (archivos `.ts` y líneas), release `1.1.2`, entorno `production`.
+- **Hotfix:** `hotfix/caracteres-de-control` valida el texto y responde 400. Salió como `v1.1.3`; la misma petición en producción ya devuelve 400 y el issue quedó resuelto.
+- Limitaciones: las capturas de Sentry no se incluyen porque su interfaz requiere iniciar sesión; los datos salen de la CLI de Sentry. Sentry no está integrado en el navegador (solo en la API).
+- Antes: `v1.0.1` corrigió otro fallo real (un id que no era UUID devolvía 500; ahora 404).
+
+## 8. GitFlow, pull requests y tags
+
+- Ramas: `main`, `develop`, `feature/*`, `release/*`, `hotfix/*` (y `sync/*`, `docs/*`). Ninguna se borró.
+- 24 pull requests, todos por PR y con el check `test` en verde. `main` y `develop` están protegidas.
+- Commits en Conventional Commits.
+
+![Pull requests](img/gh-pull-requests.png)
+
+![Tags de versión](img/gh-tags.png)
+
+![Ramas](img/gh-ramas.png)
+
+Versiones: `v1.0.0` (primera), `v1.0.1` (hotfix), `v1.0.2` (CI y Supabase), `v1.1.0` (rediseño), `v1.1.1` (mobile first), `v1.1.2` (Sentry), `v1.1.3` (hotfix de Sentry).
+
+## 9. Gobierno del agente
+
+- `AGENTS.md`, `PLAYBOOK.md` y 3 skills en `.agents/skills/` (más `frontend-design`).
+- Las tareas viven en OpenSpec: `openspec/changes/*/tasks.md` (5 changes).
+- **Pendiente:** guardrail y preset de OpenRouter, Langfuse, Engram y Herdr. El resumen para continuarlo está en [`../CONTEXTO_OPENCODE.md`](../CONTEXTO_OPENCODE.md) y lo que falta por responder, en la sección 10.
+
+## 10. Por completar (según el documento del reto)
+
+Cada fila indica qué responder o capturar y dónde. Se completan desde OpenCode con ayuda de `../CONTEXTO_OPENCODE.md`. Marca `[x]` cuando esté listo y reemplaza `_(pendiente)_`.
+
+### 10.1 Guardrail de OpenRouter (sección 3.1 del reto, 15 pts junto con el preset)
+
+| # | Qué falta | Cómo obtenerlo | Respuesta o captura |
+|---|---|---|---|
+| [ ] 1 | API key exclusiva para este hack, guardada solo como variable de entorno | Crear la key en OpenRouter; no ponerla en el repo ni en el chat | _(pendiente)_ |
+| [ ] 2 | Captura del guardrail: solo `deepseek/deepseek-v4.1-flash-1017`, ZDR obligatorio (grupo "otros modelos"), email en **Redact**, presupuesto bajo (p. ej. 5 USD) | Workspace > Guardrails | _(captura pendiente)_ |
+| [ ] 3 | Prueba: pedir **otro modelo**. ¿Lo rechaza el guardrail? | Petición con otro modelo | _(pendiente)_ |
+| [ ] 4 | Prueba: enviar un **correo ficticio** y pedir que lo repita. ¿Responde `[EMAIL]`? | Petición de prueba | _(pendiente)_ |
+
+### 10.2 Preset `oplesk-crud` (sección 3.2)
+
+| # | Ajuste requerido | Valor configurado | Verificado |
+|---|---|---|---|
+| [ ] 1 | Modelo DeepSeek V4.1 Flash 1017 | _(pendiente)_ | _(pendiente)_ |
+| [ ] 2 | Ordenamiento floor (`:floor` o por precio) | _(pendiente)_ | _(pendiente)_ |
+| [ ] 3 | Rendimiento mínimo p50: 50 tokens/s | _(pendiente)_ | _(pendiente)_ |
+| [ ] 4 | Cuantización solo fp8 | _(pendiente)_ | _(pendiente)_ |
+| [ ] 5 | Razonamiento activado, esfuerzo high | _(pendiente)_ | _(pendiente)_ |
+| [ ] 6 | Solo 3 proveedores, todos fp8 y ZDR (candidatos: DeepInfra, Morph, Novita; comprobar en la página del modelo) | _(pendiente)_ | _(pendiente)_ |
+| [ ] 7 | temperature 1.0, top_p 1.0, top_k 0 | _(pendiente)_ | _(pendiente)_ |
+| [ ] 8 | El agente apunta a `@preset/oplesk-crud` y el modelo pequeño interno también usa el preset o el guardrail | _(pendiente)_ | _(pendiente)_ |
+| [ ] 9 | **Log con el proveedor usado** y los parámetros que realmente llegaron (lo que envía la herramienta pisa al preset) | _(captura pendiente)_ | _(pendiente)_ |
+
+### 10.3 Observabilidad con Langfuse (sección 3.3, 10 pts)
+
+| # | Qué falta | Respuesta o captura |
+|---|---|---|
+| [ ] 1 | Proyecto de Langfuse y claves (fuera del repo) | _(pendiente)_ |
+| [ ] 2 | Broadcast activado en OpenRouter (Settings > Observability) con **Privacy Mode** y la Base URL de la región correcta; conexión probada | _(pendiente)_ |
+| [ ] 3 | Captura de las trazas en Langfuse | _(captura pendiente)_ |
+
+Preguntas que el reto pide responder **con datos de Langfuse**:
+
+| Pregunta | Tu respuesta |
+|---|---|
+| ¿Cuántas peticiones hiciste y con qué modelo? | _(pendiente)_ |
+| ¿Cuántos tokens consumiste y cuál fue el coste total? | _(pendiente)_ |
+| ¿Cuál fue la petición más cara o más lenta? ¿Por qué? | _(pendiente)_ |
+| ¿Qué cambiarías para gastar menos? | _(pendiente)_ |
+
+### 10.4 Memoria con Engram (sección 4.1, parte de los 10 pts)
+
+| # | Qué falta | Respuesta o captura |
+|---|---|---|
+| [ ] 1 | Engram instalado y conectado con OpenCode (`engram setup opencode`) | _(pendiente)_ |
+| [ ] 2 | Al menos **3 decisiones** guardadas con `mem_save` (propuestas en `CONTEXTO_OPENCODE.md`, sección 3, p. ej. cómo se resolvió el soft delete) | _(pendiente)_ |
+| [ ] 3 | Al abrir: `mem_context`; al cerrar: `mem_session_summary` (objetivo, hallazgos, lo hecho, siguientes pasos) | _(pendiente)_ |
+| [ ] 4 | **Captura de una sesión nueva** recuperando lo anterior | _(captura pendiente)_ |
+| [ ] 5 | Captura de `engram tui` y memoria exportada con `engram sync` a `.engram/` en el repositorio (revisar antes que no tenga claves ni correos) | _(captura pendiente)_ |
+
+### 10.5 Herdr en escritorio y móvil (sección 4.2, 5 pts)
+
+| # | Qué falta | Captura |
+|---|---|---|
+| [ ] 1 | Herdr de escritorio instalado (incluye herdr-core) con el agente abierto en él | _(captura pendiente)_ |
+| [ ] 2 | Herdr Mobile conectado por SSH (servidor SSH con llave; Tailscale fuera de la red, sin exponer el puerto 22) | _(pendiente)_ |
+| [ ] 3 | Responder al agente **al menos una vez desde el móvil** | _(captura en móvil pendiente)_ |
+
+### 10.6 Extras del reto
+
+| # | Qué falta | Estado |
+|---|---|---|
+| [ ] 1 | Reto extra: proteger la API y añadir una vista para restaurar usuarios ocultos | Opcional, sin hacer |
+| [ ] 2 | Sentry en el navegador (hoy solo está en la API) | Sin hacer |
+| [ ] 3 | Datos ficticios: eliminar los 2 usuarios visibles que parecen reales | Sin hacer |
+| [ ] 4 | Completar el campo **Grupo** en el README | Sin hacer |

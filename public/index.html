@@ -3,32 +3,113 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Usuarios</title>
-<style>
-  body { font: 15px system-ui, sans-serif; max-width: 860px; margin: 2rem auto; padding: 0 1rem; }
-  table { width: 100%; border-collapse: collapse; margin-top: 1rem; }
-  th, td { text-align: left; padding: .4rem; border-bottom: 1px solid #ddd; }
-  form { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: .5rem; align-items: end; }
-  label { display: flex; flex-direction: column; font-size: .85rem; gap: .2rem; }
-  .err { color: #b00020; min-height: 1.2rem; }
-  .off { color: #888; }
-</style>
+<title>Archivo de usuarios · Oplesk CRUD</title>
+<meta name="description" content="CRUD de usuarios con soft delete: los usuarios se ocultan, no se destruyen.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%278%27 fill=%27%2314213d%27/%3E%3Ccircle cx=%2716%27 cy=%2716%27 r=%276%27 fill=%27%230f9d8a%27/%3E%3C/svg%3E">
+<link rel="stylesheet" href="styles.css">
 </head>
 <body>
-<h1>Usuarios</h1>
-<form id="form">
-  <input type="hidden" name="id">
-  <label>Correo <input name="correo" type="email" required></label>
-  <label>Nombre <input name="nombre" required></label>
-  <label>País <input name="pais" required></label>
-  <label>Estatus <select name="estatus"><option value="true">Activo</option><option value="false">No activo</option></select></label>
-  <span><button type="submit" id="save">Crear</button> <button type="button" id="cancel" hidden>Cancelar</button></span>
-</form>
-<p class="err" id="error" role="alert"></p>
-<table>
-  <thead><tr><th>Correo</th><th>Nombre</th><th>País</th><th>Estatus</th><th></th></tr></thead>
-  <tbody id="rows"></tbody>
-</table>
+<a class="skip" href="#contenido">Ir al contenido</a>
+
+<header class="masthead">
+  <div class="wrap masthead__in">
+    <div>
+      <h1>Archivo de usuarios</h1>
+      <p class="lede">Aquí los usuarios no se borran: se archivan. Desaparecen de la lista y su ficha sigue guardada en la base.</p>
+    </div>
+    <dl class="counter" aria-live="polite">
+      <div><dt>Visibles</dt><dd id="count-total">–</dd></div>
+      <div><dt>Activos</dt><dd id="count-active">–</dd></div>
+      <div><dt>No activos</dt><dd id="count-off">–</dd></div>
+    </dl>
+  </div>
+</header>
+
+<main id="contenido" class="wrap layout">
+  <section class="panel panel--form" aria-labelledby="form-title">
+    <h2 id="form-title">Nueva ficha</h2>
+    <form id="form" novalidate>
+      <input type="hidden" name="id">
+      <label>Correo
+        <input name="correo" type="email" autocomplete="off" placeholder="nombre@ejemplo.test" required>
+      </label>
+      <label>Nombre
+        <input name="nombre" autocomplete="off" required>
+      </label>
+      <label>País
+        <input name="pais" autocomplete="off" required>
+      </label>
+      <label>Estatus
+        <select name="estatus">
+          <option value="true">Activo</option>
+          <option value="false">No activo</option>
+        </select>
+      </label>
+      <p class="form-error" id="error" role="alert"></p>
+      <div class="actions">
+        <button type="submit" class="btn btn--primary" id="save"><span class="btn__label">Crear usuario</span></button>
+        <button type="button" class="btn btn--ghost" id="cancel" hidden>Cancelar edición</button>
+      </div>
+    </form>
+    <p class="hint">Usa solo datos ficticios. Un usuario no activo sigue en la lista; uno eliminado no.</p>
+  </section>
+
+  <section class="panel panel--list" aria-labelledby="list-title">
+    <div class="list-head">
+      <h2 id="list-title">Fichas</h2>
+      <button type="button" class="btn btn--ghost" id="reload"><span class="btn__label">Actualizar</span></button>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th scope="col">Usuario</th><th scope="col">País</th><th scope="col">Estatus</th><th scope="col"><span class="sr">Acciones</span></th></tr></thead>
+        <tbody id="rows"></tbody>
+      </table>
+    </div>
+    <p class="empty" id="empty" hidden>Todavía no hay usuarios. Crea el primero con el formulario.</p>
+  </section>
+</main>
+
+<section class="about" aria-labelledby="about-title">
+  <div class="wrap about__in">
+    <div class="author">
+      <div class="author__badge" aria-hidden="true">MP</div>
+      <h2 id="about-title">Sobre este proyecto</h2>
+      <p class="author__name">Miguel Pérez</p>
+      <p class="author__role">Autor · Oplesk, Hack CRUD con IA</p>
+      <p><a class="link" href="https://github.com/mepc199221/HACK_CRUD_IA" target="_blank" rel="noopener">Ver el repositorio en GitHub</a></p>
+    </div>
+    <div class="about__text">
+      <p>Es un CRUD de usuarios construido como práctica del reto <strong>Hack CRUD con IA</strong> de Oplesk: se crea, lista, edita y elimina, con un agente de código con IA y reglas de gobierno claras.</p>
+      <h3>Cómo funciona</h3>
+      <ul>
+        <li><strong>Soft delete.</strong> Eliminar solo marca la fecha de baja. La ficha desaparece de la lista pero sigue en la base de datos.</li>
+        <li><strong>Correo único entre visibles.</strong> El correo de un usuario archivado se puede volver a usar.</li>
+        <li><strong>El navegador no toca la base.</strong> Todo pasa por funciones serverless de Vercel que validan en el servidor.</li>
+        <li><strong>Nada se publica con tests rotos.</strong> GitHub Actions corre lint y pruebas, y solo si pasan se despliega.</li>
+      </ul>
+      <h3>Con qué está hecho</h3>
+      <p class="stack">Vercel Functions, TypeScript, Supabase Postgres con RLS, Vitest, ESLint, GitHub Actions, Sentry, OpenSpec y GitFlow.</p>
+    </div>
+  </div>
+</section>
+
+<footer class="foot"><div class="wrap">Oplesk, se aprende haciendo, se aprende creando.</div></footer>
+
+<dialog id="confirm" aria-labelledby="confirm-title">
+  <form method="dialog">
+    <h2 id="confirm-title">¿Archivar este usuario?</h2>
+    <p id="confirm-text"></p>
+    <div class="actions">
+      <button value="cancel" class="btn btn--ghost">Conservar</button>
+      <button value="ok" class="btn btn--danger" id="confirm-ok">Eliminar usuario</button>
+    </div>
+  </form>
+</dialog>
+
+<div class="toasts" id="toasts" role="status" aria-live="polite"></div>
 <script src="app.js"></script>
 </body>
 </html>

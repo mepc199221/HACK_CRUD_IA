@@ -49,7 +49,7 @@ function renderSkeleton() {
   emptyBox.hidden = true;
   rows.replaceChildren(...Array.from({ length: 4 }, () => {
     const tr = el('tr', 'skeleton');
-    for (let i = 0; i < 4; i++) { const td = el('td'); td.append(el('span')); tr.append(td); }
+    for (const c of ['c-who', 'c-pais', 'c-status', 'c-actions']) { const td = el('td', c); td.append(el('span')); tr.append(td); }
     return tr;
   }));
 }
@@ -72,17 +72,17 @@ function renderRows() {
     const label = el('div');
     label.append(el('strong', '', u.nombre), el('small', '', u.correo));
     who.append(el('span', 'avatar', initials(u.nombre)), label);
-    const tdWho = el('td'); tdWho.append(who);
+    const tdWho = el('td', 'c-who'); tdWho.append(who);
 
-    const tdStatus = el('td');
+    const tdStatus = el('td', 'c-status');
     tdStatus.append(el('span', 'pill ' + (u.estatus ? 'pill--on' : 'pill--off'), u.estatus ? 'Activo' : 'No activo'));
 
     const edit = el('button', 'btn btn--ghost btn--sm', 'Editar'); edit.type = 'button'; edit.onclick = () => startEdit(u);
     const del = el('button', 'btn btn--ghost btn--sm', 'Eliminar'); del.type = 'button'; del.onclick = () => remove(u, tr, del);
     const actions = el('div', 'row-actions'); actions.append(edit, del);
-    const tdActions = el('td'); tdActions.append(actions);
+    const tdActions = el('td', 'c-actions'); tdActions.append(actions);
 
-    tr.append(tdWho, el('td', '', u.pais), tdStatus, tdActions);
+    tr.append(tdWho, el('td', 'c-pais', u.pais), tdStatus, tdActions);
     return tr;
   }));
 }

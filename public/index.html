@@ -70,6 +70,26 @@
     </div>
     <p class="empty" id="empty" hidden>Todavía no hay usuarios. Crea el primero con el formulario.</p>
   </section>
+
+  <section class="panel panel--archive" aria-labelledby="archive-title">
+    <div class="list-head">
+      <h2 id="archive-title">Archivo (administración)</h2>
+    </div>
+    <form id="admin-form" class="admin-form" novalidate>
+      <label>Token de administración
+        <input id="admin-token" type="password" autocomplete="off" placeholder="Solo para administradores">
+      </label>
+      <button type="submit" class="btn btn--ghost" id="admin-load"><span class="btn__label">Ver archivados</span></button>
+    </form>
+    <p class="form-error" id="admin-error" role="alert"></p>
+    <div class="table-wrap" id="archive-wrap" hidden>
+      <table>
+        <thead><tr><th scope="col">Usuario</th><th scope="col">País</th><th scope="col">Archivado</th><th scope="col"><span class="sr">Acciones</span></th></tr></thead>
+        <tbody id="archive-rows"></tbody>
+      </table>
+    </div>
+    <p class="empty" id="archive-empty" hidden>No hay usuarios archivados.</p>
+  </section>
 </main>
 
 <section class="about" aria-labelledby="about-title">
@@ -110,6 +130,8 @@
 </dialog>
 
 <div class="toasts" id="toasts" role="status" aria-live="polite"></div>
+<script src="https://browser.sentry-cdn.com/11.29.0/bundle.min.js" integrity="sha384-frLXAvCvwNIL0frtKTpL0aS6sK+t3J613xMrP+e7Az1+QpnjZBuwHwxYmB+lIpfu" crossorigin="anonymous"></script>
+<script type="module" src="monitor.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

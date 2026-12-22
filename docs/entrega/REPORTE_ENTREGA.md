@@ -8,22 +8,22 @@
 | App en producción | https://oplesk-crud-teal.vercel.app |
 | Ejecución en verde | https://github.com/mepc199221/HACK_CRUD_IA/actions/runs/50940325424 |
 | Ejecución en rojo (deploy bloqueado) | https://github.com/mepc199221/HACK_CRUD_IA/actions/runs/50941203538 |
-| Versión actual | `v1.1.4` |
+| Versión actual | `v1.1.6` (ver los [tags](https://github.com/mepc199221/HACK_CRUD_IA/tags)) |
 
 ## Estado frente a la rúbrica
 
 | Entregable | Pts | Estado |
 |---|---|---|
-| Guardrail y preset en OpenRouter | 15 | **Pendiente**, ver 10.1 y 10.2 |
+| Guardrail y preset en OpenRouter | 15 | Hecho: guardrail, preset, pruebas y capturas (10.1 y 10.2) |
 | CRUD en Vercel con soft delete | 15 | Hecho |
 | Proyecto por CLI con migraciones | 5 | Hecho |
 | CI en verde (lint, tests de código y de endpoints) | 15 | Hecho |
 | GitFlow, pull requests y tags | 10 | Hecho |
 | Deploy bloqueado con un test en rojo | 5 | Hecho (ver la nota de la sección 6) |
-| AGENTS.md, PLAYBOOK.md, skills y memoria de Engram | 10 | Parcial: faltan Engram y `.engram/`, ver 10.4 |
-| Observabilidad en Langfuse | 10 | **Pendiente**, ver 10.3 |
+| AGENTS.md, PLAYBOOK.md, skills y memoria de Engram | 10 | Hecho (`.engram/` con 6 memorias); falta la captura de `engram tui`, ver 10.4 |
+| Observabilidad en Langfuse | 10 | Hecho: trazas, capturas y las 4 respuestas (10.3) |
 | Sentry: error capturado sin datos personales y hotfix | 10 | Hecho (ver la sección 7) |
-| Herdr en escritorio y móvil | 5 | **Pendiente**, ver 10.5 |
+| Herdr en escritorio y móvil | 5 | Escritorio hecho; faltan las capturas del móvil, ver 10.5 |
 
 ## 1. La app funcionando
 
@@ -101,7 +101,7 @@ En la rama de demostración `feature/demo-deploy-bloqueado` se rompió un test a
 ## 8. GitFlow, pull requests y tags
 
 - Ramas: `main`, `develop`, `feature/*`, `release/*`, `hotfix/*` (y `sync/*`, `docs/*`). Ninguna se borró.
-- 27 pull requests, todos por PR y con el check `test` en verde. `main` y `develop` están protegidas.
+- Más de 30 pull requests, todos por PR y con el check `test` en verde. `main` y `develop` están protegidas.
 - Commits en Conventional Commits.
 
 ![Pull requests](img/gh-pull-requests.png)
@@ -110,13 +110,13 @@ En la rama de demostración `feature/demo-deploy-bloqueado` se rompió un test a
 
 ![Ramas](img/gh-ramas.png)
 
-Versiones: `v1.0.0` (primera), `v1.0.1` (hotfix), `v1.0.2` (CI y Supabase), `v1.1.0` (rediseño), `v1.1.1` (mobile first), `v1.1.2` (Sentry), `v1.1.3` (hotfix de Sentry), `v1.1.4` (reporte de entrega y contexto).
+Versiones: `v1.0.0` (primera), `v1.0.1` (hotfix), `v1.0.2` (CI y Supabase), `v1.1.0` (rediseño), `v1.1.1` (mobile first), `v1.1.2` (Sentry), `v1.1.3` (hotfix de Sentry), `v1.1.4` (reporte de entrega y contexto), `v1.1.5` (evidencias de Langfuse y guardrail, skill `gitflow-subir`) y `v1.1.6` (preset `oplesk-crud`, Engram, Herdr y README completo).
 
 ## 9. Gobierno del agente
 
 - `AGENTS.md`, `PLAYBOOK.md` y 3 skills propias en `.agents/skills/` (más `frontend-design` y la skill `langfuse`).
 - Las tareas viven en OpenSpec: `openspec/changes/*/tasks.md` (5 changes).
-- **Pendiente:** guardrail y preset de OpenRouter, Langfuse, Engram y Herdr. El resumen para continuarlo está en [`../CONTEXTO_OPENCODE.md`](../CONTEXTO_OPENCODE.md) y lo que falta por responder, en la sección 10.
+- OpenRouter (guardrail y preset `oplesk-crud`), Langfuse, Engram y Herdr de escritorio están hechos; ver 10.1 a 10.5. El resumen para continuarlo está en [`../CONTEXTO_OPENCODE.md`](../CONTEXTO_OPENCODE.md) y los costos y el rendimiento, en el [README](../../README.md).
 
 ## 10. Por completar (según el documento del reto)
 
@@ -126,10 +126,10 @@ Cada fila indica qué responder o capturar y dónde. Se completan desde OpenCode
 
 | # | Qué falta | Cómo obtenerlo | Respuesta o captura |
 |---|---|---|---|
-| [x] 1 | API key exclusiva para este hack, guardada solo como variable de entorno | Key `opencode-oplesk` en el workspace archcode, guardada en la configuración local de OpenCode (fuera del repo) y con el guardrail asignado. |
-$1Guardrail `oplesk-crud-guardrail` creado: solo `deepseek/deepseek-v4.1-flash-1017`, ZDR obligatorio, email en Redact (`[EMAIL]`), límite 5 USD mensual. **Captura pendiente** (Workspace > Guardrails). |
-| [x] 3 | Prueba: pedir **otro modelo**. ¿Lo rechaza el guardrail? | Petición con `openai/gpt-4o-mini`: **404** "0 endpoints out of 2 requested are available matching your guardrail restrictions… Model blocked by guardrail". Rechazado. |
-| [x] 4 | Prueba: enviar un **correo ficticio** y pedir que lo repita. ¿Responde `[EMAIL]`? | Petición "Repite exactamente este correo: …" con un correo ficticio: el modelo respondió `[EMAIL]` (proveedor Anyscale, 200). |
+| [x] 1 | API key exclusiva para este hack, guardada solo como variable de entorno | Crear la key en OpenRouter; no ponerla en el repo ni en el chat | Key `opencode-oplesk` en el workspace archcode, guardada en la configuración local de OpenCode (fuera del repo) y con el guardrail asignado. |
+| [x] 2 | Captura del guardrail: solo `deepseek/deepseek-v4.1-flash-1017`, ZDR obligatorio (grupo "otros modelos"), email en **Redact**, presupuesto bajo (p. ej. 5 USD) | Workspace > Guardrails | Guardrail `oplesk-crud-guardrail`: un solo modelo, ZDR, email en Redact (`[EMAIL]`) y 5 USD al mes. Captura: [openrouter-guardrails.png](capturas/openrouter-guardrails.png) |
+| [x] 3 | Prueba: pedir **otro modelo**. ¿Lo rechaza el guardrail? | Petición con otro modelo | Petición con `openai/gpt-4o-mini`: **404** "0 endpoints out of 2 requested are available matching your guardrail restrictions… Model blocked by guardrail". Rechazado. |
+| [x] 4 | Prueba: enviar un **correo ficticio** y pedir que lo repita. ¿Responde `[EMAIL]`? | Petición de prueba | Petición "Repite exactamente este correo: …" con un correo ficticio: el modelo respondió `[EMAIL]` (proveedor Anyscale, 200). |
 
 ### 10.2 Preset `oplesk-crud` (sección 3.2)
 
@@ -159,7 +159,7 @@ Preguntas que el reto pide responder **con datos de Langfuse**:
 |---|---|
 | ¿Cuántas peticiones hiciste y con qué modelo? | 12 peticiones reales al 21/12/2026 22:55 (hora local): 10 con `deepseek/deepseek-v4.1-flash-1017` y 2 con `google/gemini-3.8-flash` (tareas internas de OpenCode, corregido con `small_model`). Más 1 "Test Generation" (`openai/gpt-4-turbo`, entorno `test`) que es la prueba de conexión del Broadcast y no una petición mía. |
 | ¿Cuántos tokens consumiste y cuál fue el coste total? | ≈1.51 millones de tokens (casi todos de entrada) y ≈0.0124 USD en las 5 sesiones reales (0.0016 + 0.0024 + 0.0015 + 0.0070 + 0.000004). La prueba de conexión se factura aparte como 0.02 USD simulados. |
-| ¿Cuál fue la petición más cara o más lenta? ¿Por qué? | La sesión más cara fue `ses_d6496a4a…` (7 trazas, 8 min 11 s, 0.0070 USD): el contexto crece en cada turno hasta ~215 mil tokens de entrada. Su petición más cara fue la de 215 867 tokens (0.00146 USD). _(Latencia exacta por petición: columna Latency de Langfuse.)_ |
+| ¿Cuál fue la petición más cara o más lenta? ¿Por qué? | La sesión más cara fue `ses_d6496a4a…` (7 trazas, 8 min 11 s, 0.0070 USD): el contexto crece en cada turno hasta ~215 mil tokens de entrada. Su petición más cara fue la de 215 867 tokens (0.00146 USD). _(Latencia medida con la API de Langfuse: mediana 1.7 s, p95 16.4 s, máxima 22.2 s, que fue la petición de 215 867 tokens)_ |
 | ¿Qué cambiarías para gastar menos? | Mantener un solo modelo barato con el preset `oplesk-crud` (floor, fp8, ZDR); usar `small_model` con el mismo preset en vez de Gemini; abrir sesiones nuevas para no arrastrar ~200 mil tokens de contexto en cada petición; y poner un límite de gasto en la key. |
 
 ### 10.4 Memoria con Engram (sección 4.1, parte de los 10 pts)
@@ -176,8 +176,8 @@ Preguntas que el reto pide responder **con datos de Langfuse**:
 
 | # | Qué falta | Captura |
 |---|---|---|
-| [ ] 1 | Herdr de escritorio instalado (incluye herdr-core) con el agente abierto en él | _(captura pendiente)_ |
-| [ ] 2 | Herdr Mobile conectado por SSH (servidor SSH con llave; Tailscale fuera de la red, sin exponer el puerto 22) | _(pendiente)_ |
+| [x] 1 | Herdr de escritorio instalado (incluye herdr-core) con el agente abierto en él | Espacio `oplesk-crud` con OpenCode y el modelo `oplesk-crud`. Captura: [herdr-escritorio-espacios.png](capturas/herdr-escritorio-espacios.png) |
+| [ ] 2 | Herdr Mobile conectado por SSH (servidor SSH con llave; Tailscale fuera de la red, sin exponer el puerto 22) | OpenSSH Server instalándose en Windows; llave pública de `herdr-mobile` lista para autorizar; el puerto 22 se abre solo a la subred local. **Captura del móvil pendiente.** |
 | [ ] 3 | Responder al agente **al menos una vez desde el móvil** | _(captura en móvil pendiente)_ |
 
 ### 10.6 Extras del reto
@@ -188,3 +188,20 @@ Preguntas que el reto pide responder **con datos de Langfuse**:
 | [ ] 2 | Sentry en el navegador (hoy solo está en la API) | Sin hacer |
 | [ ] 3 | Datos ficticios: eliminar los 2 usuarios visibles que parecen reales | Sin hacer |
 | [ ] 4 | Completar el campo **Grupo** en el README | Sin hacer |
+
+## 11. Qué falta para cerrar
+
+Solo quedan capturas que dependen de una pantalla tuya, más tres tareas opcionales:
+
+| # | Qué falta | Dónde | Quién |
+|---|---|---|---|
+| 1 | Captura de `engram tui` (10.4, fila 5) | Terminal | Tú |
+| 2 | Captura de una sesión nueva recuperando la memoria (10.4, fila 4) | OpenCode | Tú |
+| 3 | Herdr Mobile conectado por SSH (10.5, fila 2) | Móvil | Tú, cuando el SSH esté activo |
+| 4 | Responder al agente desde el móvil (10.5, fila 3) y su captura en escritorio | Móvil y Herdr | Tú |
+| 5 | Campo **Grupo** del README (10.6, fila 4) | README | Tú |
+| 6 | Datos ficticios: eliminar los 2 usuarios visibles que parecen reales (10.6, fila 3) | La app | Tú |
+| 7 | Rotar la management key de OpenRouter y la secret key de Langfuse, que se compartieron en el chat | OpenRouter y Langfuse | Tú |
+| 8 | Revisar la regla antigua `deepseek-v4.1-flash1017-level-1` en Guardrails | OpenRouter | Tú |
+
+Los costos, el rendimiento y los diagramas del proyecto están en el [README](../../README.md).

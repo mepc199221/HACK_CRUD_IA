@@ -8,7 +8,7 @@ CRUD de usuarios con **soft delete**, construido con un agente de código con IA
 | **Fecha** | 21 de diciembre de 2026 |
 | **Grupo** | _(completar)_ |
 | **Repositorio** | https://github.com/mepc199221/HACK_CRUD_IA |
-| **App** | _(URL de Vercel pendiente)_ |
+| **App** | https://oplesk-crud-teal.vercel.app |
 | **Requerimiento** | [`Requerimiento/Oplesk_Hack_CRUD_con_IA.pdf`](Requerimiento/Oplesk_Hack_CRUD_con_IA.pdf) |
 
 ## Qué hace
@@ -64,7 +64,7 @@ Variables de entorno (nunca en el repo): `SUPABASE_URL`, `SUPABASE_SECRET_KEY`, 
 - **GitFlow**: `feature/*` → `develop` → `release/*` → `main`; `hotfix/*` sale de `main`. Todo entra por pull request y las ramas no se borran.
 - **Commits**: Conventional Commits (`tipo(alcance): descripción`).
 - **CI**: el job `test` (lint, tipos, tests de código y de endpoints) debe pasar; el deploy a Vercel depende de él y solo sale de `main`.
-- **Versiones**: `v1.0.0` (primera versión) y `v1.0.1` (hotfix: un id que no es UUID devolvía 500 y ahora 404).
+- **Versiones**: `v1.0.0` (primera versión), `v1.0.2` (CI, Supabase y deploy) y `v1.0.1` (hotfix: un id que no es UUID devolvía 500 y ahora 404).
 
 ## Plan y estado
 
@@ -72,8 +72,8 @@ Las tareas viven en OpenSpec (`openspec/changes/*/tasks.md`).
 
 | Change | Estado |
 |---|---|
-| `crud-usuarios-api` | Código, tests y migración aplicada en Supabase (proyecto CrudIA); falta desplegar |
-| `ci-cd-despliegue` | Workflow en verde; faltan los secrets de Vercel y la captura del deploy bloqueado |
+| `crud-usuarios-api` | Código, tests y migración aplicada en Supabase (proyecto CrudIA); desplegado en Vercel |
+| `ci-cd-despliegue` | Workflow en verde y deploy desde `main` funcionando; falta la captura del deploy bloqueado |
 | `sentry-errores` | API lista; falta DSN, la demostración del error y Sentry en la web |
 | `gitflow-entrega` | Ramas, PRs y tags v1.0.0 y v1.0.1 hechos; faltan las capturas |
 | `gobierno-ia-observabilidad` | Pendiente: OpenRouter, Langfuse, Engram y Herdr (pasos manuales) |

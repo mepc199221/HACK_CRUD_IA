@@ -12,5 +12,6 @@
       }
     }
   },
-  "small_model": "openrouter/@preset/oplesk-crud"
+  "small_model": "openrouter/@preset/oplesk-crud",
+  "model": "openrouter/@preset/oplesk-crud"
 }

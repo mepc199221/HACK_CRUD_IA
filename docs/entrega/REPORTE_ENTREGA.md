@@ -126,10 +126,10 @@ Cada fila indica qué responder o capturar y dónde. Se completan desde OpenCode
 
 | # | Qué falta | Cómo obtenerlo | Respuesta o captura |
 |---|---|---|---|
-| [ ] 1 | API key exclusiva para este hack, guardada solo como variable de entorno | Crear la key en OpenRouter; no ponerla en el repo ni en el chat | _(pendiente)_ |
-| [ ] 2 | Captura del guardrail: solo `deepseek/deepseek-v4.1-flash-1017`, ZDR obligatorio (grupo "otros modelos"), email en **Redact**, presupuesto bajo (p. ej. 5 USD) | Workspace > Guardrails | _(captura pendiente)_ |
-| [ ] 3 | Prueba: pedir **otro modelo**. ¿Lo rechaza el guardrail? | Petición con otro modelo | _(pendiente)_ |
-| [ ] 4 | Prueba: enviar un **correo ficticio** y pedir que lo repita. ¿Responde `[EMAIL]`? | Petición de prueba | _(pendiente)_ |
+| [x] 1 | API key exclusiva para este hack, guardada solo como variable de entorno | Key `opencode-oplesk` en el workspace archcode, guardada en la configuración local de OpenCode (fuera del repo) y con el guardrail asignado. |
+$1Guardrail `oplesk-crud-guardrail` creado: solo `deepseek/deepseek-v4.1-flash-1017`, ZDR obligatorio, email en Redact (`[EMAIL]`), límite 5 USD mensual. **Captura pendiente** (Workspace > Guardrails). |
+| [x] 3 | Prueba: pedir **otro modelo**. ¿Lo rechaza el guardrail? | Petición con `openai/gpt-4o-mini`: **404** "0 endpoints out of 2 requested are available matching your guardrail restrictions… Model blocked by guardrail". Rechazado. |
+| [x] 4 | Prueba: enviar un **correo ficticio** y pedir que lo repita. ¿Responde `[EMAIL]`? | Petición "Repite exactamente este correo: …" con un correo ficticio: el modelo respondió `[EMAIL]` (proveedor Anyscale, 200). |
 
 ### 10.2 Preset `oplesk-crud` (sección 3.2)
 

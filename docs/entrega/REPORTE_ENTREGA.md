@@ -8,7 +8,7 @@
 | App en producción | https://oplesk-crud-teal.vercel.app |
 | Ejecución en verde | https://github.com/mepc199221/HACK_CRUD_IA/actions/runs/50940325424 |
 | Ejecución en rojo (deploy bloqueado) | https://github.com/mepc199221/HACK_CRUD_IA/actions/runs/50941203538 |
-| Versión actual | `v1.1.3` |
+| Versión actual | `v1.1.4` |
 
 ## Estado frente a la rúbrica
 
@@ -101,7 +101,7 @@ En la rama de demostración `feature/demo-deploy-bloqueado` se rompió un test a
 ## 8. GitFlow, pull requests y tags
 
 - Ramas: `main`, `develop`, `feature/*`, `release/*`, `hotfix/*` (y `sync/*`, `docs/*`). Ninguna se borró.
-- 24 pull requests, todos por PR y con el check `test` en verde. `main` y `develop` están protegidas.
+- 27 pull requests, todos por PR y con el check `test` en verde. `main` y `develop` están protegidas.
 - Commits en Conventional Commits.
 
 ![Pull requests](img/gh-pull-requests.png)
@@ -110,11 +110,11 @@ En la rama de demostración `feature/demo-deploy-bloqueado` se rompió un test a
 
 ![Ramas](img/gh-ramas.png)
 
-Versiones: `v1.0.0` (primera), `v1.0.1` (hotfix), `v1.0.2` (CI y Supabase), `v1.1.0` (rediseño), `v1.1.1` (mobile first), `v1.1.2` (Sentry), `v1.1.3` (hotfix de Sentry).
+Versiones: `v1.0.0` (primera), `v1.0.1` (hotfix), `v1.0.2` (CI y Supabase), `v1.1.0` (rediseño), `v1.1.1` (mobile first), `v1.1.2` (Sentry), `v1.1.3` (hotfix de Sentry), `v1.1.4` (reporte de entrega y contexto).
 
 ## 9. Gobierno del agente
 
-- `AGENTS.md`, `PLAYBOOK.md` y 3 skills en `.agents/skills/` (más `frontend-design`).
+- `AGENTS.md`, `PLAYBOOK.md` y 3 skills propias en `.agents/skills/` (más `frontend-design` y la skill `langfuse`).
 - Las tareas viven en OpenSpec: `openspec/changes/*/tasks.md` (5 changes).
 - **Pendiente:** guardrail y preset de OpenRouter, Langfuse, Engram y Herdr. El resumen para continuarlo está en [`../CONTEXTO_OPENCODE.md`](../CONTEXTO_OPENCODE.md) y lo que falta por responder, en la sección 10.
 
@@ -149,18 +149,18 @@ Cada fila indica qué responder o capturar y dónde. Se completan desde OpenCode
 
 | # | Qué falta | Respuesta o captura |
 |---|---|---|
-| [ ] 1 | Proyecto de Langfuse y claves (fuera del repo) | _(pendiente)_ |
-| [ ] 2 | Broadcast activado en OpenRouter (Settings > Observability) con **Privacy Mode** y la Base URL de la región correcta; conexión probada | _(pendiente)_ |
-| [ ] 3 | Captura de las trazas en Langfuse | _(captura pendiente)_ |
+| [x] 1 | Proyecto de Langfuse y claves (fuera del repo) | Proyecto en la región US; las claves viven solo en OpenRouter (destino Broadcast). |
+| [x] 2 | Broadcast activado en OpenRouter (Settings > Observability) con **Privacy Mode** y la Base URL de la región correcta; conexión probada | Destino `Langfuse CrudIA (archcode)`: activo, Privacy Mode, muestreo 100 %, Base URL `https://us.cloud.langfuse.com`. Verificado: las trazas llegan (modelo, tokens, coste, proveedor y sesión). Prompt y respuesta salen vacíos por diseño de Privacy Mode. |
+| [x] 3 | Captura de las trazas en Langfuse | [Tracing](capturas/langfuse-traces.png) y [Sesiones](capturas/langfuse-sesiones.png) |
 
 Preguntas que el reto pide responder **con datos de Langfuse**:
 
 | Pregunta | Tu respuesta |
 |---|---|
-| ¿Cuántas peticiones hiciste y con qué modelo? | _(pendiente)_ |
-| ¿Cuántos tokens consumiste y cuál fue el coste total? | _(pendiente)_ |
-| ¿Cuál fue la petición más cara o más lenta? ¿Por qué? | _(pendiente)_ |
-| ¿Qué cambiarías para gastar menos? | _(pendiente)_ |
+| ¿Cuántas peticiones hiciste y con qué modelo? | 12 peticiones reales al 21/12/2026 22:55 (hora local): 10 con `deepseek/deepseek-v4.1-flash-1017` y 2 con `google/gemini-3.8-flash` (tareas internas de OpenCode, corregido con `small_model`). Más 1 "Test Generation" (`openai/gpt-4-turbo`, entorno `test`) que es la prueba de conexión del Broadcast y no una petición mía. |
+| ¿Cuántos tokens consumiste y cuál fue el coste total? | ≈1.51 millones de tokens (casi todos de entrada) y ≈0.0124 USD en las 5 sesiones reales (0.0016 + 0.0024 + 0.0015 + 0.0070 + 0.000004). La prueba de conexión se factura aparte como 0.02 USD simulados. |
+| ¿Cuál fue la petición más cara o más lenta? ¿Por qué? | La sesión más cara fue `ses_d6496a4a…` (7 trazas, 8 min 11 s, 0.0070 USD): el contexto crece en cada turno hasta ~215 mil tokens de entrada. Su petición más cara fue la de 215 867 tokens (0.00146 USD). _(Latencia exacta por petición: columna Latency de Langfuse.)_ |
+| ¿Qué cambiarías para gastar menos? | Mantener un solo modelo barato con el preset `oplesk-crud` (floor, fp8, ZDR); usar `small_model` con el mismo preset en vez de Gemini; abrir sesiones nuevas para no arrastrar ~200 mil tokens de contexto en cada petición; y poner un límite de gasto en la key. |
 
 ### 10.4 Memoria con Engram (sección 4.1, parte de los 10 pts)
 

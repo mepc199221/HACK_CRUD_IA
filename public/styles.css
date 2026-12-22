@@ -48,6 +48,13 @@ input:focus, select:focus { border-color: var(--ink-2); outline: none; box-shado
 .btn.is-busy::after { content: ""; position: absolute; inset: 0; margin: auto; width: 1.1rem; height: 1.1rem; border-radius: 50%; border: 2.5px solid currentColor; border-right-color: transparent; animation: spin .7s linear infinite; }
 @keyframes spin { to { transform: rotate(360deg); } }
 
+/* Tarjetas homogéneas: misma cabecera, misma altura de título y mismo espacio entre ellas */
+.col-main { display: grid; gap: 1rem; min-width: 0; }
+.panel .list-head { min-height: 2.75rem; margin-bottom: .75rem; }
+.admin-form { display: grid; gap: .6rem; margin-bottom: .25rem; }
+.admin-form label { margin-bottom: 0; }
+.btn--field { min-height: 2.9rem; }
+
 /* Lista: en móvil cada fila es una ficha apilada, sin scroll horizontal */
 .list-head { display: flex; justify-content: space-between; align-items: center; gap: .75rem; margin-bottom: .5rem; } .list-head h2 { margin: 0; }
 table, tbody { display: block; }
@@ -103,11 +110,13 @@ dialog .actions { margin-top: 1.2rem; }
   .toasts { left: auto; max-width: 360px; }
   .row-actions { display: flex; justify-content: flex-start; }
   .btn--sm { min-height: 2.4rem; }
+  .admin-form { grid-template-columns: 1fr auto; align-items: end; }
 }
 
 /* Tablet (>= 768px): la lista pasa a tabla real */
 @media (min-width: 768px) {
-  table { display: table; width: 100%; border-collapse: collapse; }
+  table { display: table; width: 100%; border-collapse: collapse; table-layout: fixed; }
+  th:nth-child(2) { width: 17%; } th:nth-child(3) { width: 17%; } th:nth-child(4) { width: 31%; }
   tbody { display: table-row-group; }
   thead { position: static; width: auto; height: auto; overflow: visible; clip: auto; display: table-header-group; }
   tr { display: table-row; padding: 0; }
@@ -125,7 +134,8 @@ dialog .actions { margin-top: 1.2rem; }
 @media (min-width: 1024px) {
   :root { --gutter: 2rem; }
   .layout { grid-template-columns: 340px 1fr; gap: 1.5rem; margin-bottom: 3rem; }
-  .panel--form { position: sticky; top: 1rem; }
+  .col-main { gap: 1.5rem; }
+  .panel--form { position: sticky; top: 1rem; align-self: start; max-height: calc(100vh - 2rem); overflow-y: auto; }
   .masthead { padding: 3rem 0 3.5rem; }
   .counter dd { font-size: 2.8rem; }
   .about { padding: 3.5rem 0; }
@@ -136,7 +146,3 @@ dialog .actions { margin-top: 1.2rem; }
 }
 
 @media (prefers-reduced-motion: reduce) { * { animation-duration: .01ms !important; transition: none !important; } }
-
-.panel--archive { grid-column: 1 / -1; }
-.admin-form { display: flex; gap: 12px; align-items: end; flex-wrap: wrap; margin-bottom: 8px; }
-.admin-form label { flex: 1 1 260px; }

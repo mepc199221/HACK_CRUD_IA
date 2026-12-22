@@ -168,9 +168,10 @@ function renderArchive(archived) {
     const tdWho = el('td', 'c-who'); tdWho.append(who);
     const restore = el('button', 'btn btn--ghost btn--sm', 'Restaurar'); restore.type = 'button';
     restore.onclick = () => restoreUser(u, restore);
-    const tdActions = el('td', 'c-actions'); tdActions.append(restore);
+    const actions = el('div', 'row-actions'); actions.append(restore);
+    const tdActions = el('td', 'c-actions'); tdActions.append(actions);
     const tr = el('tr');
-    tr.append(tdWho, el('td', 'c-pais', u.pais), el('td', '', new Date(u.eliminado_en).toLocaleDateString('es')), tdActions);
+    tr.append(tdWho, el('td', 'c-pais', u.pais), el('td', 'c-status', new Date(u.eliminado_en).toLocaleDateString('es')), tdActions);
     return tr;
   }));
 }

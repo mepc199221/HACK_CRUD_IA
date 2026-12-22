@@ -9,6 +9,7 @@ CRUD de usuarios con **soft delete**, construido con un agente de código con IA
 | **Grupo** | _(completar)_ |
 | **Repositorio** | https://github.com/mepc199221/HACK_CRUD_IA |
 | **App** | https://oplesk-crud-teal.vercel.app |
+| **Reporte de entrega** | [`docs/entrega/REPORTE_ENTREGA.md`](docs/entrega/REPORTE_ENTREGA.md) |
 | **Requerimiento** | [`Requerimiento/Oplesk_Hack_CRUD_con_IA.pdf`](Requerimiento/Oplesk_Hack_CRUD_con_IA.pdf) |
 
 ## Qué hace

@@ -72,7 +72,7 @@ Las tareas viven en OpenSpec (`openspec/changes/*/tasks.md`).
 
 | Change | Estado |
 |---|---|
-| `crud-usuarios-api` | Código y tests listos; falta aplicar la migración al proyecto Supabase y desplegar |
+| `crud-usuarios-api` | Código, tests y migración aplicada en Supabase (proyecto CrudIA); falta desplegar |
 | `ci-cd-despliegue` | Workflow en verde; faltan los secrets de Vercel y la captura del deploy bloqueado |
 | `sentry-errores` | API lista; falta DSN, la demostración del error y Sentry en la web |
 | `gitflow-entrega` | Ramas, PRs y tags v1.0.0 y v1.0.1 hechos; faltan las capturas |

@@ -1,0 +1,16 @@
+{
+  "$schema": "https://opencode.ai/config.json",
+  "provider": {
+    "openrouter": {
+      "models": {
+        "@preset/deepseek-hight-ac": {
+          "name": "deepseek-high",
+          "headers": {
+            "x-session-id": "oplesk-crud-hack-2026"
+          }
+        }
+      }
+    }
+  },
+  "small_model": "openrouter/@preset/deepseek-hight-ac"
+}

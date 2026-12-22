@@ -12,7 +12,7 @@ npm run lint | npm run test:unit | npm run test:api | vercel dev
 - No leas ni imprimas archivos .env.
 - Datos ficticios. Si ves [EMAIL], no lo copies al código: es un dato redactado. Genera correos de test por partes.
 - Todo cambio de esquema va en una migración nueva.
-- Al abrir la sesión, llama a mem_context en Engram antes de tocar el código.
+- Al abrir la sesión, llama a mem_context en Engram (proyecto `oplesk-crud`) antes de tocar el código.
 - Guarda cada decisión con mem_save.
 - Antes de cerrar la sesión, llama a mem_session_summary.
 - Los errores 500 se reportan a Sentry, sin correos ni cuerpos de la petición.

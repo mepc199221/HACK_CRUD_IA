@@ -135,15 +135,15 @@ $1Guardrail `oplesk-crud-guardrail` creado: solo `deepseek/deepseek-v4.1-flash-1
 
 | # | Ajuste requerido | Valor configurado | Verificado |
 |---|---|---|---|
-| [ ] 1 | Modelo DeepSeek V4.1 Flash 1017 | _(pendiente)_ | _(pendiente)_ |
-| [ ] 2 | Ordenamiento floor (`:floor` o por precio) | _(pendiente)_ | _(pendiente)_ |
-| [ ] 3 | Rendimiento mínimo p50: 50 tokens/s | _(pendiente)_ | _(pendiente)_ |
-| [ ] 4 | Cuantización solo fp8 | _(pendiente)_ | _(pendiente)_ |
-| [ ] 5 | Razonamiento activado, esfuerzo high | _(pendiente)_ | _(pendiente)_ |
-| [ ] 6 | Solo 3 proveedores, todos fp8 y ZDR (candidatos: DeepInfra, Morph, Novita; comprobar en la página del modelo) | _(pendiente)_ | _(pendiente)_ |
-| [ ] 7 | temperature 1.0, top_p 1.0, top_k 0 | _(pendiente)_ | _(pendiente)_ |
-| [ ] 8 | El agente apunta a `@preset/oplesk-crud` y el modelo pequeño interno también usa el preset o el guardrail | _(pendiente)_ | _(pendiente)_ |
-| [ ] 9 | **Log con el proveedor usado** y los parámetros que realmente llegaron (lo que envía la herramienta pisa al preset) | _(captura pendiente)_ | _(pendiente)_ |
+| [x] 1 | Modelo DeepSeek V4.1 Flash 1017 | `deepseek/deepseek-v4.1-flash-1017` | API: `designated_version.config.model` |
+| [x] 2 | Ordenamiento floor (`:floor` o por precio) | `sort.by = price` | API y [captura del preset](capturas/openrouter-preset-oplesk-crud.png) |
+| [x] 3 | Rendimiento mínimo p50: 50 tokens/s | `preferred_min_throughput.p50 = 50` | API y captura |
+| [x] 4 | Cuantización solo fp8 | `quantizations = ["fp8"]` | API y captura |
+| [x] 5 | Razonamiento activado, esfuerzo high | `reasoning = {enabled: true, effort: "high"}` | API y captura |
+| [x] 6 | Solo 3 proveedores, todos fp8 y ZDR (candidatos: DeepInfra, Morph, Novita; comprobar en la página del modelo) | `only = [Cohere, Tenstorrent, DeepInfra]` y `zdr = true`. Morph y Novita ya no sirven este modelo; los tres elegidos tienen fp8, ZDR y `top_k` (comprobado con la API de endpoints). | API y captura |
+| [x] 7 | temperature 1.0, top_p 1.0, top_k 0 | `temperature 1`, `top_p 1`, `top_k 0` | API y captura |
+| [x] 8 | El agente apunta a `@preset/oplesk-crud` y el modelo pequeño interno también usa el preset o el guardrail | `.opencode/opencode.json`: modelo `@preset/oplesk-crud` y `small_model` con el mismo preset | Las llamadas pequeñas (~1.8 mil tokens) ya salen por Cohere con DeepSeek |
+| [x] 9 | **Log con el proveedor usado** y los parámetros que realmente llegaron (lo que envía la herramienta pisa al preset) | Todas las peticiones del 21/12 23:34-23:35 salieron por **Cohere** con DeepSeek V4.1 Flash 1017. Captura: [openrouter-logs-proveedor.png](capturas/openrouter-logs-proveedor.png) | Langfuse: `openrouter.provider_slug = cohere/fp8` |
 
 ### 10.3 Observabilidad con Langfuse (sección 3.3, 10 pts)
 
@@ -166,11 +166,11 @@ Preguntas que el reto pide responder **con datos de Langfuse**:
 
 | # | Qué falta | Respuesta o captura |
 |---|---|---|
-| [ ] 1 | Engram instalado y conectado con OpenCode (`engram setup opencode`) | _(pendiente)_ |
-| [ ] 2 | Al menos **3 decisiones** guardadas con `mem_save` (propuestas en `CONTEXTO_OPENCODE.md`, sección 3, p. ej. cómo se resolvió el soft delete) | _(pendiente)_ |
-| [ ] 3 | Al abrir: `mem_context`; al cerrar: `mem_session_summary` (objetivo, hallazgos, lo hecho, siguientes pasos) | _(pendiente)_ |
-| [ ] 4 | **Captura de una sesión nueva** recuperando lo anterior | _(captura pendiente)_ |
-| [ ] 5 | Captura de `engram tui` y memoria exportada con `engram sync` a `.engram/` en el repositorio (revisar antes que no tenga claves ni correos) | _(captura pendiente)_ |
+| [x] 1 | Engram instalado y conectado con OpenCode (`engram setup opencode`) | Engram 3.8.0 (binario de Windows verificado con checksum) en `~/.local/bin`; `engram setup opencode` ejecutado; el agente llama a `engram_mem_context` por sí solo. |
+| [x] 2 | Al menos **3 decisiones** guardadas con `mem_save` (propuestas en `CONTEXTO_OPENCODE.md`, sección 3, p. ej. cómo se resolvió el soft delete) | 5 decisiones: soft delete, lógica separada, deploy tras tests, GitFlow con sync y guardrail OpenRouter. |
+| [x] 3 | Al abrir: `mem_context`; al cerrar: `mem_session_summary` (objetivo, hallazgos, lo hecho, siguientes pasos) | `mem_context` al abrir; resumen de sesión (#6) con objetivo, hallazgos, hecho y siguientes pasos. |
+| [ ] 4 | **Captura de una sesión nueva** recuperando lo anterior | Una sesión nueva de OpenCode recuperó las decisiones con `engram_mem_context` (proyecto `oplesk-crud`). **Captura pendiente** de la terminal. |
+| [ ] 5 | Captura de `engram tui` y memoria exportada con `engram sync` a `.engram/` en el repositorio (revisar antes que no tenga claves ni correos) | `engram sync` ejecutado: `.engram/` con 6 memorias, revisado sin claves ni correos. **Captura de `engram tui` pendiente.** |
 
 ### 10.5 Herdr en escritorio y móvil (sección 4.2, 5 pts)
 

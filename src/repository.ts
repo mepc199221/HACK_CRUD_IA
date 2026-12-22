@@ -8,6 +8,8 @@ export interface UserRepository {
   create(input: UserInput): Promise<User>;
   update(id: string, patch: UserPatch): Promise<User | null>;
   softDelete(id: string): Promise<boolean>;
+  listDeleted(): Promise<User[]>;
+  restore(id: string): Promise<User | null>;
 }
 
 /** Implementacion en memoria para tests; imita el indice unico parcial de la base. */
@@ -43,5 +45,16 @@ export class InMemoryUserRepository implements UserRepository {
     if (!user) return false;
     user.eliminado_en = new Date().toISOString();
     return true;
+  }
+
+  async listDeleted() { return this.rows.filter((u) => u.eliminado_en !== null); }
+
+  async restore(id: string) {
+    const user = this.rows.find((u) => u.id === id && u.eliminado_en !== null);
+    if (!user) return null;
+    if (this.emailTaken(user.correo, id)) throw new ConflictError('correo ya existe');
+    user.eliminado_en = null;
+    user.actualizado_en = new Date().toISOString();
+    return user;
   }
 }

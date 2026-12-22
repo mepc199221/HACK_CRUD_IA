@@ -184,8 +184,8 @@ Preguntas que el reto pide responder **con datos de Langfuse**:
 
 | # | Qué falta | Estado |
 |---|---|---|
-| [ ] 1 | Reto extra: proteger la API y añadir una vista para restaurar usuarios ocultos | Opcional, sin hacer |
-| [ ] 2 | Sentry en el navegador (hoy solo está en la API) | Sin hacer |
+| [x] 1 | Reto extra: proteger la API y añadir una vista para restaurar usuarios ocultos | Rutas `/api/admin/archivados` y `/api/admin/restaurar/:id` protegidas con `x-admin-token` (variable `ADMIN_TOKEN`, comparación en tiempo constante, 401 sin token) y panel "Archivo (administración)" en la página. 7 tests nuevos. Captura: [vista-archivados.png](capturas/vista-archivados.png) |
+| [x] 2 | Sentry en el navegador (hoy solo está en la API) | SDK `@sentry/browser` 11.29.0 desde su CDN con SRI, DSN servido por `/api/config` desde el entorno, sin PII, sin trazas y con los correos enmascarados (`[EMAIL]`). Probado en el navegador: el evento sale sin el correo. 3 tests nuevos |
 | [x] 3 | Datos ficticios: los 2 usuarios visibles | Decisión del autor: se dejan tal cual, son datos de prueba correctos |
 | [x] 4 | Datos del autor en el README | Nombre y teléfono del autor (trabajo individual, sin grupo) |
 

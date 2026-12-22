@@ -8,14 +8,15 @@ const emptyBox = document.getElementById('empty');
 const dialog = document.getElementById('confirm');
 let users = [];
 
-async function api(method, path = '', body) {
-  const res = await fetch('/api/users' + path, {
+async function api(method, path = '', body, headers = {}, base = '/api/users') {
+  const res = await fetch(base + path, {
     method,
-    headers: body ? { 'content-type': 'application/json' } : undefined,
+    headers: body ? { 'content-type': 'application/json', ...headers } : headers,
     body: body ? JSON.stringify(body) : undefined,
   });
   if (res.status === 204) return null;
   const data = await res.json().catch(() => ({}));
+  if (res.status >= 500) window.Sentry?.captureException(new Error('API respondio ' + res.status + ' en ' + method));
   if (!res.ok) throw new Error(data.error || 'No se pudo completar la acción (error ' + res.status + ')');
   return data;
 }
@@ -148,4 +149,47 @@ form.addEventListener('submit', async (ev) => {
 });
 cancelBtn.addEventListener('click', resetForm);
 reloadBtn.addEventListener('click', () => load(reloadBtn));
+const adminForm = document.getElementById('admin-form');
+const adminToken = document.getElementById('admin-token');
+const adminError = document.getElementById('admin-error');
+const archiveRows = document.getElementById('archive-rows');
+const archiveWrap = document.getElementById('archive-wrap');
+const archiveEmpty = document.getElementById('archive-empty');
+const adminHeaders = () => ({ 'x-admin-token': adminToken.value });
+
+function renderArchive(archived) {
+  archiveWrap.hidden = archived.length === 0;
+  archiveEmpty.hidden = archived.length > 0;
+  archiveRows.replaceChildren(...archived.map((u) => {
+    const who = el('div', 'who');
+    const label = el('div');
+    label.append(el('strong', '', u.nombre), el('small', '', u.correo));
+    who.append(el('span', 'avatar', initials(u.nombre)), label);
+    const tdWho = el('td', 'c-who'); tdWho.append(who);
+    const restore = el('button', 'btn btn--ghost btn--sm', 'Restaurar'); restore.type = 'button';
+    restore.onclick = () => restoreUser(u, restore);
+    const tdActions = el('td', 'c-actions'); tdActions.append(restore);
+    const tr = el('tr');
+    tr.append(tdWho, el('td', 'c-pais', u.pais), el('td', '', new Date(u.eliminado_en).toLocaleDateString('es')), tdActions);
+    return tr;
+  }));
+}
+
+async function loadArchive(button) {
+  adminError.textContent = '';
+  try {
+    const archived = await withLoader(button, () => api('GET', '/archivados', undefined, adminHeaders(), '/api/admin'));
+    renderArchive(archived);
+  } catch (e) { archiveWrap.hidden = true; archiveEmpty.hidden = true; adminError.textContent = e.message; }
+}
+
+async function restoreUser(user, button) {
+  try {
+    await withLoader(button, () => api('POST', '/restaurar/' + user.id, undefined, adminHeaders(), '/api/admin'));
+    toast('Usuario restaurado: ' + user.nombre);
+    await Promise.all([load(), loadArchive(document.getElementById('admin-load'))]);
+  } catch (e) { toast(e.message, true); }
+}
+
+adminForm.addEventListener('submit', (ev) => { ev.preventDefault(); loadArchive(document.getElementById('admin-load')); });
 load();

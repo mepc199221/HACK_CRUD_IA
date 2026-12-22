@@ -28,6 +28,16 @@ describe('POST /api/users', () => {
   });
 });
 
+describe('POST con caracteres de control (hotfix v1.1.3)', () => {
+  it('400 en vez de 500 y no se reporta a Sentry', async () => {
+    const report = vi.fn();
+    const hh = createHandlers(new UserService(new InMemoryUserRepository()), report);
+    const res = await hh.create(req('POST', '', { ...valid('ana'), nombre: `A${String.fromCharCode(0)}B` }));
+    expect(res.status).toBe(400);
+    expect(report).not.toHaveBeenCalled();
+  });
+});
+
 describe('GET /api/users', () => {
   it('200 lista solo no eliminados', async () => {
     const a = await (await h.create(req('POST', '', valid('ana')))).json();

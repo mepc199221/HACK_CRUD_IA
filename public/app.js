@@ -1,7 +1,11 @@
 const form = document.getElementById('form');
 const rows = document.getElementById('rows');
 const errorBox = document.getElementById('error');
-const cancel = document.getElementById('cancel');
+const saveBtn = document.getElementById('save');
+const cancelBtn = document.getElementById('cancel');
+const reloadBtn = document.getElementById('reload');
+const emptyBox = document.getElementById('empty');
+const dialog = document.getElementById('confirm');
 let users = [];
 
 async function api(method, path = '', body) {
@@ -11,52 +15,137 @@ async function api(method, path = '', body) {
     body: body ? JSON.stringify(body) : undefined,
   });
   if (res.status === 204) return null;
-  const data = await res.json();
-  if (!res.ok) throw new Error(data.error || 'Error ' + res.status);
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(data.error || 'No se pudo completar la acción (error ' + res.status + ')');
   return data;
 }
 
-function cell(text) { const td = document.createElement('td'); td.textContent = text; return td; }
+/** Muestra el loader en un botón mientras dura la acción y lo deja listo otra vez al terminar. */
+async function withLoader(button, action) {
+  button.disabled = true;
+  button.classList.add('is-busy');
+  try { return await action(); }
+  finally { button.disabled = false; button.classList.remove('is-busy'); }
+}
 
-function render() {
-  rows.replaceChildren(...users.map((u) => {
-    const tr = document.createElement('tr');
-    tr.append(cell(u.correo), cell(u.nombre), cell(u.pais), cell(u.estatus ? 'Activo' : 'No activo'));
-    if (!u.estatus) tr.classList.add('off');
-    const td = document.createElement('td');
-    const edit = document.createElement('button'); edit.textContent = 'Editar'; edit.onclick = () => startEdit(u);
-    const del = document.createElement('button'); del.textContent = 'Eliminar'; del.onclick = () => remove(u);
-    td.append(edit, ' ', del);
-    tr.append(td);
+function toast(message, isError = false) {
+  const el = document.createElement('div');
+  el.className = 'toast' + (isError ? ' toast--error' : '');
+  el.textContent = message;
+  document.getElementById('toasts').append(el);
+  setTimeout(() => el.remove(), 3500);
+}
+
+function el(tag, className, text) {
+  const node = document.createElement(tag);
+  if (className) node.className = className;
+  if (text !== undefined) node.textContent = text;
+  return node;
+}
+
+const initials = (name) => name.trim().split(/\s+/).slice(0, 2).map((w) => w[0]).join('').toUpperCase() || '?';
+
+function renderSkeleton() {
+  emptyBox.hidden = true;
+  rows.replaceChildren(...Array.from({ length: 4 }, () => {
+    const tr = el('tr', 'skeleton');
+    for (let i = 0; i < 4; i++) { const td = el('td'); td.append(el('span')); tr.append(td); }
     return tr;
   }));
 }
 
-async function load() {
-  try { users = await api('GET'); errorBox.textContent = ''; render(); }
-  catch (e) { errorBox.textContent = e.message; }
+function renderCounters() {
+  const active = users.filter((u) => u.estatus).length;
+  document.getElementById('count-total').textContent = users.length;
+  document.getElementById('count-active').textContent = active;
+  document.getElementById('count-off').textContent = users.length - active;
+}
+
+function renderRows() {
+  renderCounters();
+  emptyBox.hidden = users.length > 0;
+  rows.replaceChildren(...users.map((u) => {
+    const tr = el('tr');
+    tr.dataset.id = u.id;
+
+    const who = el('div', 'who');
+    const label = el('div');
+    label.append(el('strong', '', u.nombre), el('small', '', u.correo));
+    who.append(el('span', 'avatar', initials(u.nombre)), label);
+    const tdWho = el('td'); tdWho.append(who);
+
+    const tdStatus = el('td');
+    tdStatus.append(el('span', 'pill ' + (u.estatus ? 'pill--on' : 'pill--off'), u.estatus ? 'Activo' : 'No activo'));
+
+    const edit = el('button', 'btn btn--ghost btn--sm', 'Editar'); edit.type = 'button'; edit.onclick = () => startEdit(u);
+    const del = el('button', 'btn btn--ghost btn--sm', 'Eliminar'); del.type = 'button'; del.onclick = () => remove(u, tr, del);
+    const actions = el('div', 'row-actions'); actions.append(edit, del);
+    const tdActions = el('td'); tdActions.append(actions);
+
+    tr.append(tdWho, el('td', '', u.pais), tdStatus, tdActions);
+    return tr;
+  }));
+}
+
+async function load(button) {
+  const run = async () => {
+    renderSkeleton();
+    try { users = await api('GET'); errorBox.textContent = ''; renderRows(); }
+    catch (e) { rows.replaceChildren(); errorBox.textContent = e.message; toast(e.message, true); }
+  };
+  return button ? withLoader(button, run) : run();
 }
 
 function startEdit(u) {
   form.id.value = u.id; form.correo.value = u.correo; form.nombre.value = u.nombre;
   form.pais.value = u.pais; form.estatus.value = String(u.estatus);
-  document.getElementById('save').textContent = 'Guardar'; cancel.hidden = false;
+  document.getElementById('form-title').textContent = 'Editar ficha';
+  saveBtn.querySelector('.btn__label').textContent = 'Guardar cambios';
+  cancelBtn.hidden = false;
+  form.correo.focus();
 }
 
-function reset() { form.reset(); form.id.value = ''; document.getElementById('save').textContent = 'Crear'; cancel.hidden = true; }
+function resetForm() {
+  form.reset(); form.id.value = ''; errorBox.textContent = '';
+  document.getElementById('form-title').textContent = 'Nueva ficha';
+  saveBtn.querySelector('.btn__label').textContent = 'Crear usuario';
+  cancelBtn.hidden = true;
+}
 
-async function remove(u) {
-  if (!confirm('¿Eliminar a ' + u.nombre + '?')) return;
-  try { await api('DELETE', '/' + u.id); await load(); } catch (e) { errorBox.textContent = e.message; }
+function askConfirmation(user) {
+  document.getElementById('confirm-text').textContent =
+    user.nombre + ' desaparecerá de la lista. Su ficha seguirá guardada en la base de datos.';
+  return new Promise((resolve) => {
+    dialog.addEventListener('close', () => resolve(dialog.returnValue === 'ok'), { once: true });
+    dialog.returnValue = 'cancel';
+    dialog.showModal();
+  });
+}
+
+async function remove(user, row, button) {
+  if (!(await askConfirmation(user))) return;
+  try {
+    await withLoader(button, () => api('DELETE', '/' + user.id));
+    row.classList.add('leaving');
+    await new Promise((r) => setTimeout(r, 420));
+    users = users.filter((u) => u.id !== user.id);
+    renderRows();
+    toast('Usuario eliminado: ' + user.nombre);
+  } catch (e) { toast(e.message, true); }
 }
 
 form.addEventListener('submit', async (ev) => {
   ev.preventDefault();
+  if (!form.reportValidity()) return;
   const data = { correo: form.correo.value, nombre: form.nombre.value, pais: form.pais.value, estatus: form.estatus.value === 'true' };
+  const editing = Boolean(form.id.value);
   try {
-    if (form.id.value) await api('PATCH', '/' + form.id.value, data); else await api('POST', '', data);
-    reset(); await load();
-  } catch (e) { errorBox.textContent = e.message; }
+    await withLoader(saveBtn, () => (editing ? api('PATCH', '/' + form.id.value, data) : api('POST', '', data)));
+    toast(editing ? 'Cambios guardados' : 'Usuario creado');
+    resetForm();
+    await load();
+  } catch (e) { errorBox.textContent = e.message; toast(e.message, true); }
 });
-cancel.addEventListener('click', reset);
+cancelBtn.addEventListener('click', resetForm);
+reloadBtn.addEventListener('click', () => load(reloadBtn));
 load();

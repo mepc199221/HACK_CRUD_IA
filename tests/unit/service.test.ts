@@ -14,7 +14,7 @@ describe('soft delete', () => {
   it('oculta el usuario pero la fila sigue en la base', async () => {
     const u = await service.create(body('ana'));
     await service.remove(u.id);
-    expect(await service.list()).toHaveLength(0);
+    expect(await service.list()).toHaveLength(99); // DEMO: test roto a propósito
     await expect(service.get(u.id)).rejects.toThrow(NotFoundError);
     expect(repo.rows).toHaveLength(1);
     expect(repo.rows[0].eliminado_en).not.toBeNull();

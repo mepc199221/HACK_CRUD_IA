@@ -37,15 +37,24 @@ npx vercel env ls production                       # debe aparecer ADMIN_TOKEN c
 
 ### Opción B: por el panel de Vercel
 
-1. Abre el proyecto en Vercel y entra en **Settings → Environment Variables**.
+1. Abre el proyecto en Vercel y entra en **Settings → Environment Variables**. Verás las variables actuales; los valores no se muestran.
+
+   ![Variables de entorno en Vercel](entrega/capturas/vercel-env-1-lista.png)
+
 2. Pulsa **Add Environment Variable**.
-3. **Key:** `ADMIN_TOKEN`. **Value:** el token generado.
-4. Marca solo el entorno **Production** y activa **Sensitive**.
-5. Pulsa **Save**.
+3. Deja el tipo **Secret** (el valor no se puede ver después de guardarlo). **Key:** `ADMIN_TOKEN`. **Value:** el token generado. En **Environments** deja solo **Production**.
+
+   ![Diálogo para crear la variable](entrega/capturas/vercel-env-2-dialogo.png)
+
+4. Pulsa **Save**. La variable aparece en la lista como `ADMIN_TOKEN · Production`.
 
 ## Paso 3. Volver a desplegar
 
-Las variables nuevas solo las toman los despliegues nuevos. Este proyecto despliega desde GitHub Actions con `vercel pull`, que descarga las variables en cada despliegue. Para relanzar `main` sin cambiar código:
+Las variables nuevas solo las toman los despliegues nuevos. Este proyecto despliega desde GitHub Actions con `vercel pull`, que descarga las variables en cada despliegue. En **Deployments** se ve cada despliegue de `main` y su estado (`Ready`).
+
+![Despliegues en Vercel](entrega/capturas/vercel-env-3-despliegues.png)
+
+Para relanzar `main` sin cambiar código:
 
 ```bash
 gh run list --branch main --event push --limit 1      # copia el id de la ejecución
@@ -88,7 +97,3 @@ Si el token se compartió o se filtró:
 1. Genera uno nuevo (paso 1).
 2. Reemplázalo en Vercel: `npx vercel env rm ADMIN_TOKEN production` y vuelve a ejecutar el paso 2 (o edita el valor en el panel).
 3. Vuelve a desplegar (paso 3). El token anterior deja de funcionar en cuanto termina el despliegue.
-
-## Pendiente de captura
-
-Las capturas del panel de Vercel (**Settings → Environment Variables**) no están incluidas: ese panel exige iniciar sesión con tu cuenta. Si las necesitas para el reporte, tómalas con el valor oculto (`Sensitive`) y guárdalas como `entrega/capturas/vercel-env-admin-token.png`.

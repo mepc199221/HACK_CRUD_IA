@@ -4,9 +4,9 @@ CRUD de usuarios con **soft delete**, construido con un agente de código con IA
 
 | | |
 |---|---|
-| **Alumno** | Miguel Pérez |
+| **Autor** | Miguel Pérez |
+| **Teléfono** | 584140157381 |
 | **Fecha** | 21 de diciembre de 2026 |
-| **Grupo** | _(completar)_ |
 | **Repositorio** | https://github.com/mepc199221/HACK_CRUD_IA |
 | **App en producción** | https://oplesk-crud-teal.vercel.app |
 | **Reporte de entrega (evidencias y capturas)** | [`docs/entrega/REPORTE_ENTREGA.md`](docs/entrega/REPORTE_ENTREGA.md) |

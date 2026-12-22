@@ -30,6 +30,15 @@ export class UserService {
     if (!(await this.repo.softDelete(id))) throw new NotFoundError('usuario no encontrado');
   }
 
+  listDeleted(): Promise<User[]> { return this.repo.listDeleted(); }
+
+  async restore(id: string): Promise<User> {
+    this.assertId(id);
+    const user = await this.repo.restore(id);
+    if (!user) throw new NotFoundError('usuario archivado no encontrado');
+    return user;
+  }
+
   /** Un id que no es UUID no puede existir: 404 sin consultar la base (Postgres lo devolvia como 500). */
   private assertId(id: string): void {
     if (!UUID_RE.test(id)) throw new NotFoundError('usuario no encontrado');

@@ -67,6 +67,9 @@ Crear, listar, ver, editar y eliminar usuarios (`id`, `correo`, `nombre`, `pais`
 | `GET /api/users/:id` | Muestra uno | 200, 404 |
 | `PATCH /api/users/:id` | Edita datos o estatus | 200, 400, 404, 409 |
 | `DELETE /api/users/:id` | Soft delete | 204, 404 |
+| `GET /api/admin/archivados` | Lista los archivados (requiere `x-admin-token`) | 200, 401 |
+| `POST /api/admin/restaurar/:id` | Restaura un archivado (requiere `x-admin-token`) | 200, 401, 404, 409 |
+| `GET /api/config` | Configuración pública para el navegador (DSN de Sentry) | 200 |
 
 La validación vive en el servidor (formato del correo, campos obligatorios, estatus y caracteres de control). Los errores internos nunca se devuelven al cliente.
 
@@ -97,7 +100,7 @@ npm run test:api
 vercel dev
 ```
 
-Variables de entorno (nunca en el repositorio): `SUPABASE_URL`, `SUPABASE_SECRET_KEY`, `SENTRY_DSN`. La clave de Supabase es la `sb_secret_...` y solo se usa en el servidor.
+Variables de entorno (nunca en el repositorio): `SUPABASE_URL`, `SUPABASE_SECRET_KEY`, `SENTRY_DSN` y `ADMIN_TOKEN` (protege archivados y restaurar; sin ella esas rutas responden 401). La clave de Supabase es la `sb_secret_...` y solo se usa en el servidor.
 
 ## Base de datos y seguridad
 

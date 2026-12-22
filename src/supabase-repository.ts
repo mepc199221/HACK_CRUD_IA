@@ -49,4 +49,17 @@ export class SupabaseUserRepository implements UserRepository {
     if (error) this.fail(error);
     return (data?.length ?? 0) > 0;
   }
+
+  async listDeleted() {
+    const { data, error } = await this.db.from('usuarios').select('*').not('eliminado_en', 'is', null).order('eliminado_en', { ascending: false });
+    if (error) this.fail(error);
+    return data as User[];
+  }
+
+  async restore(id: string) {
+    const { data, error } = await this.db
+      .from('usuarios').update({ eliminado_en: null }).eq('id', id).not('eliminado_en', 'is', null).select().maybeSingle();
+    if (error) this.fail(error);
+    return (data as User | null) ?? null;
+  }
 }

@@ -4,6 +4,6 @@
 - [ ] 1.3 SDK en la web
 
 ## 2. Verificación
-- [ ] 2.1 (MANUAL) Crear proyecto Sentry y configurar SENTRY_DSN
-- [ ] 2.2 Provocar error controlado en una ruta de prueba
+- [x] 2.1 Proyecto oplesk-crud creado en Sentry y SENTRY_DSN en Vercel
+- [x] 2.2 Provocar error controlado en una ruta de prueba
 - [x] 2.3 Corregir en hotfix/* y etiquetar v1.0.1
